@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Needledrop – Course prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font:15px/1.45 "Helvetica Neue",Arial,system-ui,sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 36px;background:#111;color:#fff}
+.logo{background:none;border:0;color:#fff;font:800 24px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;cursor:pointer;padding:0}
+.logo small{display:inline-block;margin-left:10px;font:600 10px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid #fff;border-radius:3px;padding:2px 6px;vertical-align:middle}
+.cartbtn{background:none;border:1px solid #fff;border-radius:3px;color:#fff;font:inherit;padding:6px 12px;cursor:pointer}
+.strip{padding:8px 36px;background:#efefef;font-size:13px;color:#333}
+main{padding:0 36px 40px}.crumb{font-size:13px;color:#555;margin:24px 0 8px}
+h1{font:800 34px/1.1 "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:0 0 16px}
+h2{font:700 18px Arial,sans-serif;margin:0 0 8px}.mut{color:#666}.sm{font-size:13px}
+.bar{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}.bar .sp{margin-left:auto}
+.fb{border:1px solid #777;background:#fff;border-radius:3px;padding:8px 14px;font:inherit;cursor:pointer}.res{color:#1a4fd6}
+.fpanel{display:flex;gap:24px;padding:12px 14px;background:#f6f6f6;border-radius:6px;margin-bottom:14px;flex-wrap:wrap;font-size:14px}.fpanel label{display:flex;gap:6px;align-items:center;margin:0}
+select{padding:7px;border:1px solid #888;border-radius:3px;font:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 22px;margin:8px 0 20px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.grid{grid-template-columns:1fr}.top,.strip,main{padding-left:16px;padding-right:16px}}
+.tile{display:flex;flex-direction:column}.img{position:relative;aspect-ratio:4/3;background:#f3f3f1;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}.img svg{width:92%;height:auto}
+.badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.b{font-size:11px;padding:2px 7px;border-radius:3px;background:#e4ece6;color:#1d5a35}.b.out{background:#f5a623;color:#111}
+.tile h3{font:500 15px/1.35 Arial,sans-serif;margin:12px 0 6px;min-height:2.7em}
+.price{min-height:24px}.sale{color:#c4122f;font-weight:700}.was{text-decoration:line-through;color:#767676;font-size:13px;margin-left:6px}
+.stock{min-height:40px;font-size:13px;display:flex;gap:6px;margin:4px 0 10px}.dot{flex:none;width:8px;height:8px;border-radius:50%;background:#1a7f3c;margin-top:6px}.dot.w{background:#d98a00}.dot.o{background:#c4122f}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tile .row{margin-top:auto}
+button.p,button.s{font:inherit;border-radius:3px;padding:9px 16px;cursor:pointer;border:1px solid #111}button.p{background:#111;color:#fff;font-weight:600}button.s{background:#fff;color:#111}button:disabled{opacity:.45;cursor:not-allowed}
+button.link{background:none;border:0;color:#1a4fd6;cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.cmp{display:flex;gap:6px;align-items:center;font-size:14px;margin:0;cursor:pointer}.cmp input{width:18px;height:18px;accent-color:#111}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 10px;border-bottom:1px solid #e3e3e3;text-align:left;vertical-align:top}
+.card{border:1px solid #e3e3e3;border-radius:8px;padding:20px;background:#fff}.two{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;max-width:1300px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.big{background:#f3f3f1;border-radius:8px;margin-bottom:16px;padding:10px}.big svg{width:100%;height:auto;max-height:300px}
+.fin{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid #ddd;border-radius:8px;margin:8px 0;cursor:pointer}.fin.sel{border-color:#111}.fin input{accent-color:#111}.fin.dis{opacity:.6;cursor:not-allowed}.sw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #111}
+.alert{padding:12px 14px;border-radius:6px;border:1px solid #d98a00;background:#fff6e5;margin:12px 0}.alert.o{border-color:#c4122f;background:#fdecee}
+.btinfo{display:grid;gap:8px;margin:10px 0}.btinfo div{padding:10px;border:1px solid #ddd;border-radius:6px;font-size:13px}.btinfo .yes{border-color:#1a7f3c;background:#f1faf4}.btinfo b{display:block}
+.ptot{font:700 26px Arial,sans-serif;margin:8px 0}
+label{display:block;font-size:13px;margin:8px 0 2px}input[type=text],input[type=email]{width:100%;padding:9px;border:1px solid #888;border-radius:3px;font:inherit}
+.err{color:#b3261e;font-size:12px;min-height:14px}.tot td:last-child{text-align:right}.tot tr:last-child td{font-weight:700;border-bottom:0}
+.qty{display:inline-flex;align-items:center;gap:8px}.qty button{width:30px;height:30px;border-radius:50%;border:1px solid #777;background:#fff;cursor:pointer}
+.steps{display:flex;gap:8px;padding:14px 36px 0;font-size:13px;color:#767676}.steps .on{color:#111;font-weight:700}
+section{display:none}section.act{display:block}.disc{font-size:12px;color:#666;text-align:center;padding:20px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}.ov[hidden]{display:none}
+.dlg{background:#fff;width:min(1000px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;border-radius:10px;overscroll-behavior:contain}
+.dh{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #e3e3e3;z-index:2}.dh h2{margin:0;font-size:18px}.dh h2:focus{outline:none}
+.db{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px}@media(max-width:760px){.db{grid-template-columns:1fr}.ov{padding:0}.dlg{max-height:100dvh;height:100dvh;border-radius:0}}
+:focus-visible{outline:3px solid #1a4fd6;outline-offset:2px}
+</style></head><body>
+<div id="pg">
+<div class="top"><button class="logo" onclick="goHome()">Needledrop<small>Course prototype</small></button><button class="cartbtn" id="cartTop" onclick="go('S4')">Cart (0) · $0.00</button></div>
+<div class="strip">Free shipping over $99 (sample) · Sample inventory and simulated checkout for a course study</div>
+<div class="steps" id="steps"></div>
+<main><section id="S1" data-state="S1"></section><section id="S4" data-state="S4"></section><section id="S5" data-state="S5"></section><section id="S6" data-state="S6"></section><section id="S7" data-state="S7"></section></main>
+<div class="disc">Course prototype. Product details are drawn from Turntable Lab listings; inventory, restock dates and checkout are simulated. No payment, storage or network calls.</div>
+</div>
+<div class="ov" id="ov" hidden><div class="dlg" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvh"></div></div>
+<script>
+const SHIP={std:{n:'Standard (3–5 days)',p:0},exp:{n:'Expedited (1–2 days)',p:25}},TAX=0.086,UP=70;
+// Product facts: Turntable Lab listings (see report notes). Inventory (s/eta) is SIMULATED.
+const B=[
+{id:'p1',name:'AT-LP60X / Kanto YU4 / Turntable Package',base:499,was:658.99,ttn:'Audio-Technica AT-LP60X',sp:'2 Kanto YU4 powered speakers',spn:'Kanto YU4',up:1,fl:'Speaker finish',v:[34,78],fin:[{n:'Black',d:0,s:'in'},{n:'White',d:0,s:'restock',eta:'Dec 14'},{n:'Walnut',d:30,s:'in'}]},
+{id:'p2',name:'AT-LP60X / Audioengine A2+ / Turntable Package',base:399,was:439,ttn:'Audio-Technica AT-LP60X',sp:'2 Audioengine A2+ powered speakers',spn:'Audioengine A2+',up:1,fl:'Speaker finish',v:[28,56],fin:[{n:'Black',d:0,s:'in'},{n:'White',d:0,s:'in'}]},
+{id:'p3',name:'AT-LP60XBT-WW Turntable Package - White Pack',base:489,was:558,ttn:'Audio-Technica AT-LP60XBT-WW (white, Bluetooth)',tbt:1,sp:'2 powered speakers of your choice (white)',spn:'speakers',up:0,fl:'Speakers',v:[32,70],out:1,fin:[{n:'Audioengine A2+ White',d:0,s:'restock',eta:'Dec 14'},{n:'Kanto YU4 Matte White',d:100,s:'restock',eta:'Dec 14'},{n:'Kanto YU6 Matte White',d:190,s:'restock',eta:'Dec 21'},{n:'Audioengine A5+ White',d:230,s:'restock',eta:'Dec 21'}]},
+{id:'p4',name:'AT-LP60X / Kanto YU6 / Turntable Package',base:579,was:758.99,ttn:'Audio-Technica AT-LP60X',sp:'2 Kanto YU6 powered speakers',spn:'Kanto YU6',up:1,fl:'Speaker finish',v:[38,96],fin:[{n:'Black',d:0,s:'in'},{n:'White',d:0,s:'in'},{n:'Walnut',d:40,s:'in'}]},
+{id:'p5',name:'AT-LP60X / Audioengine A5+ / Turntable Package',base:629,was:678,ttn:'Audio-Technica AT-LP60X',sp:'2 Audioengine A5+ powered speakers',spn:'Audioengine A5+',up:1,fl:'Speaker finish',v:[46,106],fin:[{n:'Black',d:0,s:'in'},{n:'White',d:0,s:'restock',eta:'Jan 5'}]}];
+const fresh=()=>({screen:'S1',C:null,qty:1,cmp:[],sort:'best',fp:false,fb:false,fr:false,D:null,dlg:null,from:null,opener:null,ship:{},method:'std',order:null,snap:null,msg:''});
+let S=fresh(),scrollY0=0;
+const $=id=>document.getElementById(id),bd=id=>B.find(b=>b.id===id),m=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const colOf=n=>/Walnut/.test(n)?'#6b4328':/Black/.test(n)?'#2b2b2b':'#f4f2ec';
+const finO=(b,n)=>b.fin.find(x=>x.n===n),price=(b,n,up)=>b.base+(n?finO(b,n).d:0)+(up&&b.up?UP:0);
+const ttBT=(b,up)=>!!(b.tbt||(up&&b.up));
+function stock(b){const rs=b.fin.filter(f=>f.s!=='in');if(rs.length===b.fin.length)return{k:'o',t:'Unavailable · all options restocking'};
+ if(rs.length)return{k:'w',t:'In stock · '+rs.map(f=>f.n).join(', ')+' '+(b.fl==='Speakers'?'option':'finish')+' restocking'};return{k:'',t:'In stock'}}
+function art(c,v){const col=colOf(c||''),[w,h]=v||[34,78],sp=x=>`<rect x="${x}" y="${170-h}" width="${w}" height="${h}" rx="4" fill="${col}" stroke="#222" stroke-width="2"/><circle cx="${x+w/2}" cy="${170-h*.34}" r="${w*.3}" fill="#444" stroke="#222" stroke-width="2"/><circle cx="${x+w/2}" cy="${170-h*.8}" r="${w*.12}" fill="#444" stroke="#222"/>`;
+return `<svg viewBox="0 0 320 200" role="img" aria-label="Placeholder illustration of a turntable and two speakers">${sp(10)}${sp(310-w)}<rect x="66" y="118" width="188" height="52" rx="4" fill="#ddd" stroke="#222" stroke-width="2"/><ellipse cx="135" cy="140" rx="54" ry="17" fill="#2b2b2b"/><ellipse cx="135" cy="140" rx="14" ry="4.5" fill="#bbb"/><path d="M232 128L156 140" stroke="#222" stroke-width="3"/><circle cx="234" cy="127" r="5" fill="#222"/></svg>`}
+function go(s){S.screen=s;render();window.scrollTo(0,0)}
+function goHome(){go('S1')}
+function btBlock(b,up){const t=ttBT(b,up);return `<div class="btinfo"><div class="yes"><b>Play music from your phone through the speakers: Yes</b>The ${b.spn==='speakers'?'speakers (any of the four options)':b.spn+' speakers'} have Bluetooth.</div>
+<div class="${t?'yes':''}"><b>Send record audio from the turntable to a Bluetooth device: ${t?'Yes':'No'}</b>${t?'The AT-LP60XBT turntable can connect wirelessly to Bluetooth speakers or headphones.':'The AT-LP60X connects to the speakers by cable.'+(b.up?' An optional Bluetooth turntable is +'+m(UP)+'.':'')}</div></div>`}
+function totals(){const b=bd(S.C.b),u=price(b,S.C.fin,S.C.up),sub=u*S.qty,sh=SHIP[S.method].p,tax=+((sub+sh)*TAX).toFixed(2);return{b,u,sub,sh,tax,total:sub+sh+tax}}
+function summ(){const t=totals(),b=t.b;return `<h2>${b.name}</h2><p class="mut">${S.C.up?'Audio-Technica AT-LP60XBT (Bluetooth turntable upgrade)':b.ttn}<br>${b.sp}<br>${b.fl}: <b>${S.C.fin}</b><br>Phone to speakers over Bluetooth: Yes · Turntable Bluetooth output: ${ttBT(b,S.C.up)?'Yes':'No'}<br>Availability: ${finO(b,S.C.fin).s==='in'?'In stock':'Restocking'}</p>`}
+function totTable(t){return `<table class="tot"><tr><td>${t.b.name} (${S.C.fin}${S.C.up?', Bluetooth turntable':''}) × ${S.qty}</td><td>${m(t.sub)}</td></tr><tr><td>Shipping – ${SHIP[S.method].n}</td><td>${t.sh?m(t.sh):'Free'}</td></tr><tr><td>Estimated tax (8.6%, simulated)</td><td>${m(t.tax)}</td></tr><tr><td>Order total</td><td>${m(t.total)}</td></tr></table>`}
+
+/* ---------- Quick-view dialog (S2 + S3) ---------- */
+function openQV(id,opener,from){const e=from&&S.C&&S.C.b===id;S.D={b:id,fin:e?S.C.fin:null,up:e?S.C.up:false,orig:null,pend:null};S.from=from||null;S.opener=opener||null;S.dlg='S2';S.msg='';
+ scrollY0=window.scrollY;$('pg').inert=true;document.documentElement.style.overflow='hidden';$('ov').hidden=false;dlg(true);$('qv').scrollTop=0}
+function closeQV(){S.dlg=null;S.D=null;$('ov').hidden=true;$('pg').inert=false;document.documentElement.style.overflow='';window.scrollTo(0,scrollY0);const o=S.opener;S.opener=null;if(o&&o.isConnected)o.focus()}
+function dlg(h){if(!S.dlg)return;const k=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+ $('qv').innerHTML=S.dlg==='S2'?q2():q3();if(h)$('qvh').focus();else if(k){const e=$('qv').querySelector('[data-k="'+k+'"]');if(e)e.focus()}}
+function q2(){const D=S.D,b=bd(D.b),st=stock(b),f=D.fin?finO(b,D.fin):null,un=st.k==='o',u=D.fin?price(b,D.fin,D.up):null;
+return `<div data-state="S2"><div class="dh"><h2 id="qvh" tabindex="-1">${b.name}</h2><button class="s" data-k="close" onclick="closeQV()">✕ Close</button></div>
+<div class="db"><div><div class="big">${art(D.fin||b.fin[0].n,b.v)}</div><h2>What’s included</h2><p class="sm">• ${D.up?'Audio-Technica AT-LP60XBT (Bluetooth turntable)':b.ttn}<br>• ${b.sp}<br>• Dust cover, cartridge and cables<br>• Record mat and record brush</p></div>
+<div><p class="ptot">${u!==null?m(u):'from '+m(price(b,null,false))}</p><div class="stock" style="min-height:0"><i class="dot ${st.k}"></i>${st.t}</div>
+<h2>Bluetooth</h2>${btBlock(b,D.up)}
+${un?`<div class="alert o"><b>This package is unavailable.</b> Every ${b.fl.toLowerCase()} option is restocking (earliest est. ${b.fin.map(x=>x.eta).sort()[0]}).</div><div class="row"><button class="p" data-k="notify" onclick="S.msg='Alert saved (simulated).';dlg()">Get notified when back in stock</button><button class="s" data-k="close2" onclick="closeQV()">Back to packages</button></div><p class="sm" role="status">${S.msg}</p>`:
+`<h2>${b.fl}</h2><div role="radiogroup" aria-label="${b.fl}">${b.fin.map((x,i)=>`<label class="fin ${D.fin===x.n?'sel':''}"><input type="radio" name="f" data-k="f${i}" ${D.fin===x.n?'checked':''} onchange="D_fin('${x.n}')"><span class="sw" style="background:${colOf(x.n)}"></span><span style="flex:1"><b>${x.n}</b><br><span class="mut sm">${x.s==='in'?'In stock':'Restocking · est. '+x.eta}</span></span><span>${x.d?'+'+m(x.d):'Included'}</span></label>`).join('')}</div>
+${b.up?`<label class="fin ${D.up?'sel':''}"><input type="checkbox" data-k="up" ${D.up?'checked':''} onchange="S.D.up=this.checked;dlg()"><span style="flex:1"><b>Bluetooth turntable (AT-LP60XBT)</b><br><span class="mut sm">Adds wireless output from the turntable</span></span><span>+${m(UP)}</span></label>`:''}
+<div class="row" style="margin-top:12px"><button class="p" data-k="add" ${D.fin?'':'disabled'} onclick="qvGo()">${D.fin?(S.from?'Update cart':'Add to cart'):'Select a '+b.fl.toLowerCase()}</button><button class="s" data-k="close2" onclick="closeQV()">Cancel</button></div>`}
+</div></div></div>`}
+function D_fin(n){S.D.fin=n;dlg()}
+function qvGo(){const D=S.D,f=finO(bd(D.b),D.fin);if(f.s!=='in'){D.orig=D.fin;D.pend=null;S.dlg='S3';dlg(true);$('qv').scrollTop=0}else commit()}
+function q3(){const D=S.D,b=bd(D.b),of=finO(b,D.orig),ou=price(b,D.orig,D.up),av=b.fin.filter(x=>x.s==='in'),pu=D.pend?price(b,D.pend,D.up):0,d=pu-ou;
+return `<div data-state="S3"><div class="dh"><h2 id="qvh" tabindex="-1">${D.orig} ${b.fl==='Speakers'?'option':'finish'} is restocking</h2><button class="s" data-k="close" onclick="closeQV()">✕ Close</button></div>
+<div style="padding:20px"><div class="alert"><b>${b.name}</b> in ${D.orig} is restocking (est. ${of.eta}). Other ${b.fl.toLowerCase()} options are in stock for this same package.</div>
+<h2>Choose an available ${b.fl.toLowerCase()}</h2>${av.map((x,i)=>`<label class="fin ${D.pend===x.n?'sel':''}"><input type="radio" name="p" data-k="p${i}" ${D.pend===x.n?'checked':''} onchange="S.D.pend='${x.n}';dlg()"><span class="sw" style="background:${colOf(x.n)}"></span><span style="flex:1"><b>${x.n}</b><br><span class="mut sm">In stock</span></span><span>${m(price(b,x.n,D.up))}</span></label>`).join('')}
+${D.pend?`<table class="tot"><tr><td>Original: ${D.orig} (restocking)</td><td>${m(ou)}</td></tr><tr><td>Replacement: ${D.pend}</td><td>${m(pu)}</td></tr><tr><td>Price difference</td><td>${d===0?'No change':(d>0?'+':'−')+m(Math.abs(d))}</td></tr></table>`:'<p class="mut">Select an option to see any price difference.</p>'}
+<div class="row" style="margin-top:14px"><button class="p" data-k="acc" ${D.pend?'':'disabled'} onclick="S.D.fin=S.D.pend;commit()">Accept replacement</button><button class="s" data-k="back" onclick="S.D.fin=null;S.dlg='S2';dlg(true)">Back to package</button></div></div></div>`}
+function commit(){const D=S.D,same=S.C&&S.C.b===D.b,r=S.from==='S6'?'S6':'S4';S.C={b:D.b,fin:D.fin,up:D.up};if(!same)S.qty=1;S.opener=null;S.dlg=null;S.D=null;$('ov').hidden=true;$('pg').inert=false;document.documentElement.style.overflow='';go(r);$('cartTop').focus()}
+
+/* ---------- Pages ---------- */
+function tgl(id,on){const c=S.cmp,i=c.indexOf(id);if(i>=0)c.splice(i,1);else if(c.length<3)c.push(id);render();const e=document.querySelector('[data-k="c_'+id+'"]');if(e)e.focus()}
+function r1(){let L=B.filter(b=>(!S.fb||true)&&(!S.fr||b.fin.every(f=>f.s==='in')));
+ if(S.sort==='lo')L=[...L].sort((a,b)=>a.base-b.base);if(S.sort==='hi')L=[...L].sort((a,b)=>b.base-a.base);
+ const sel=B.filter(b=>S.cmp.includes(b.id)),full=S.cmp.length>=3,n=S.fr?1:0;
+ $('S1').innerHTML=`<div class="crumb">Home › All models / AT-LP60X packages</div><h1>All models / AT-LP60X packages</h1>
+<div class="bar"><button class="fb" aria-expanded="${S.fp}" data-k="filter" onclick="S.fp=!S.fp;render();document.querySelector('[data-k=filter]').focus()">Filter${n?' ('+n+')':''}</button><span class="res">${L.length} results</span><label class="sp" style="display:flex;gap:8px;align-items:center;margin:0">Sort by <select data-k="sort" onchange="S.sort=this.value;render();document.querySelector('[data-k=sort]').focus()"><option value="best" ${S.sort==='best'?'selected':''}>Best selling</option><option value="lo" ${S.sort==='lo'?'selected':''}>Price: low to high</option><option value="hi" ${S.sort==='hi'?'selected':''}>Price: high to low</option></select></label></div>
+${S.fp?`<div class="fpanel"><label><input type="checkbox" data-k="fr" ${S.fr?'checked':''} onchange="S.fr=this.checked;render();document.querySelector('[data-k=fr]').focus()"> Hide packages with a restocking option</label></div>`:''}
+<div class="grid">${L.map(b=>{const st=stock(b),on=S.cmp.includes(b.id);return `<div class="tile"><div class="img" onclick="$('vp_${b.id}').click()"><div class="badges">${b.out?'<span class="b out">out / get alert</span>':''}<span class="b">gear specials</span></div>${art(b.fin[0].n,b.v)}</div>
+<h3>${b.name}</h3><div class="price"><span class="sale">from ${m(b.base)}</span><span class="was">${m(b.was)}</span></div><div class="stock"><i class="dot ${st.k}"></i><span>${st.t}</span></div>
+<div class="row"><button class="s" id="vp_${b.id}" onclick="openQV('${b.id}',this)">View package</button><label class="cmp"><input type="checkbox" data-k="c_${b.id}" ${on?'checked':''} ${!on&&full?'disabled':''} onchange="tgl('${b.id}')"> Compare</label></div></div>`}).join('')}</div>
+<p class="mut" style="text-align:center">You’re viewing 1–${L.length} of ${L.length} products</p>
+${sel.length>1?`<h2>Compare packages (${sel.length} of 3)</h2><div class="tw"><table><tr><th></th>${sel.map(b=>`<th>${b.name}</th>`).join('')}</tr><tr><td>Price from</td>${sel.map(b=>`<td>${m(b.base)}</td>`).join('')}</tr><tr><td>Turntable</td>${sel.map(b=>`<td>${b.ttn}</td>`).join('')}</tr><tr><td>Speakers</td>${sel.map(b=>`<td>${b.sp}</td>`).join('')}</tr><tr><td>Play music from your phone through the speakers</td>${sel.map(b=>`<td>Yes</td>`).join('')}</tr><tr><td>Send record audio from the turntable to a Bluetooth device</td>${sel.map(b=>`<td>${b.tbt?'Yes, included':(b.up?'Not in base price. Optional Bluetooth turntable +'+m(UP):'No')}</td>`).join('')}</tr><tr><td>${'Finish / speaker options'}</td>${sel.map(b=>`<td>${b.fin.map(f=>f.n).join(', ')}</td>`).join('')}</tr><tr><td>Availability</td>${sel.map(b=>`<td>${stock(b).t}</td>`).join('')}</tr></table></div>`:(sel.length?'<p class="mut">Check Compare on one more package to see the comparison.</p>':'')}${full?'<p class="mut sm">You can compare up to 3 packages. Uncheck one to choose another.</p>':''}`}
+
+function setQty(d){S.qty=Math.max(1,Math.min(3,S.qty+d));render();const e=document.querySelector('[data-k=q'+(d>0?'p':'m')+']');if(e)e.focus()}
+const qtyH=()=>`<div class="qty">Qty <button data-k="qm" onclick="setQty(-1)" aria-label="Decrease quantity">−</button><b>${S.qty}</b><button data-k="qp" onclick="setQty(1)" aria-label="Increase quantity">+</button></div>`;
+function r4(){if(!S.C){$('S4').innerHTML=`<h1 style="font-size:28px">Your cart is empty</h1><button class="p" onclick="go('S1')">Browse packages</button>`;return}
+const t=totals();$('S4').innerHTML=`<h1 style="font-size:28px">Cart</h1><div class="two"><div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="big" style="width:200px;flex:none;margin:0">${art(S.C.fin,t.b.v)}</div><div>${summ()}<p>Unit price ${m(t.u)}</p>${qtyH()}
+<p><button class="link" id="editSel4" onclick="openQV('${S.C.b}',this,'S4')">Edit selection</button> · <button class="link" onclick="go('S1')">Change package</button></p></div></div></div>
+<div class="card" style="align-self:start"><h2>Subtotal</h2><p class="ptot">${m(t.sub)}</p><p class="mut sm">Shipping and tax are calculated at checkout.</p><button class="p" style="width:100%" onclick="go('S5')">Checkout</button></div></div>`}
+function r5(){if(!S.C)return go('S1');const s=S.ship,v=k=>(s[k]||'').replace(/"/g,'&quot;');
+$('S5').innerHTML=`<h1 style="font-size:28px">Checkout</h1><p class="mut">Simulated. Use fictional details only; nothing is sent or stored.</p><div class="two"><div class="card"><h2>Delivery details</h2><button class="link" onclick="sample()">Fill with sample details</button>
+<label for="f_name">Full name</label><input type="text" id="f_name" value="${v('name')}"><div class="err" id="e_name"></div><label for="f_email">Email</label><input type="email" id="f_email" value="${v('email')}"><div class="err" id="e_email"></div>
+<label for="f_addr">Street address</label><input type="text" id="f_addr" value="${v('addr')}"><div class="err" id="e_addr"></div>
+<div class="row" style="align-items:flex-start"><div style="flex:2;min-width:120px"><label for="f_city">City</label><input type="text" id="f_city" value="${v('city')}"><div class="err" id="e_city"></div></div><div style="flex:1;min-width:80px"><label for="f_st">State</label><input type="text" id="f_st" maxlength="2" value="${v('st')}"><div class="err" id="e_st"></div></div><div style="flex:1;min-width:90px"><label for="f_zip">ZIP</label><input type="text" id="f_zip" maxlength="5" value="${v('zip')}"><div class="err" id="e_zip"></div></div></div>
+<label for="f_m">Delivery method</label><select id="f_m" style="width:100%">${Object.entries(SHIP).map(([k,x])=>`<option value="${k}" ${S.method===k?'selected':''}>${x.n} – ${x.p?m(x.p):'Free'}</option>`).join('')}</select>
+<p class="mut sm">Payment is simulated. No card is collected.</p><div class="row"><button class="s" onclick="readShip();go('S4')">Back to cart</button><button class="p" onclick="saveShip()">Review order</button></div></div><div class="card" style="align-self:start">${summ()}<p>Qty ${S.qty} · ${m(totals().sub)}</p></div></div>`}
+function sample(){readShip();S.ship={name:'Alex Sample',email:'alex@example.com',addr:'123 Fictional Ave, Apt 4',city:'Tempe',st:'AZ',zip:'85281'};render()}
+function readShip(){if(!$('f_name'))return;const g=i=>$(i).value.trim();S.ship={name:g('f_name'),email:g('f_email'),addr:g('f_addr'),city:g('f_city'),st:g('f_st').toUpperCase(),zip:g('f_zip')};S.method=$('f_m').value}
+function saveShip(){readShip();const s=S.ship,e={name:!s.name&&'Enter your name',email:!/^\S+@\S+\.\S+$/.test(s.email)&&'Enter a valid email',addr:!s.addr&&'Enter a street address',city:!s.city&&'Enter a city',st:!/^[A-Z]{2}$/.test(s.st)&&'2-letter state',zip:!/^\d{5}$/.test(s.zip)&&'5-digit ZIP'};let bad=false;for(const k in e){$('e_'+k).textContent=e[k]||'';if(e[k])bad=true}if(!bad)go('S6')}
+function r6(){if(!S.C)return go('S1');if(!S.ship.name)return go('S5');const t=totals(),s=S.ship;
+$('S6').innerHTML=`<h1 style="font-size:28px">Review your order</h1><div class="two"><div><div class="card"><h2>Items</h2>${summ()}${qtyH()}<p><button class="link" id="editSel6" onclick="openQV('${S.C.b}',this,'S6')">Edit selection</button></p></div>
+<div class="card" style="margin-top:16px"><h2>Delivery <button class="link" style="font-size:13px" onclick="go('S5')">Edit</button></h2><p>${s.name}<br>${s.addr}<br>${s.city}, ${s.st} ${s.zip}<br>${s.email}<br>${SHIP[S.method].n}</p></div></div>
+<div class="card" style="align-self:start"><h2>Itemized total</h2>${totTable(t)}<button class="p" style="width:100%;margin-top:12px" onclick="place()">Place simulated order</button></div></div>`}
+function place(){S.order='ND-'+Math.floor(100000+Math.random()*900000);S.snap={t:totals(),sum:summ(),tab:null};S.snap.tab=totTable(S.snap.t);go('S7')}
+function r7(){const s=S.ship;$('S7').innerHTML=`<h1 style="font-size:28px">Order confirmed (simulated)</h1><div class="card" style="max-width:760px"><p class="mut">Order ${S.order} · No payment was taken and nothing was sent.</p>${S.snap.sum}<p>Qty ${S.qty}</p><p><b>Delivering to:</b> ${s.name}, ${s.addr}, ${s.city}, ${s.st} ${s.zip}<br>${SHIP[S.method].n}</p>${S.snap.tab}<button class="p" onclick="resetAll()">Reset prototype</button></div>`}
+function resetAll(){if(S.dlg)closeQV();S=fresh();render();window.scrollTo(0,0)}
+const STEP={S4:0,S5:1,S6:2,S7:3};
+function render(){['S1','S4','S5','S6','S7'].forEach(i=>$(i).classList.toggle('act',i===S.screen));
+ $('steps').innerHTML=S.screen in STEP?['Cart','Delivery','Review','Confirmation'].map((n,i)=>`<span class="${i===STEP[S.screen]?'on':''}">${i+1}. ${n}</span>`).join(' › '):'';
+ $('cartTop').textContent=S.C&&S.screen!=='S7'?`Cart (${S.qty}) · ${m(totals().sub)}`:'Cart (0) · $0.00';
+ ({S1:r1,S4:r4,S5:r5,S6:r6,S7:r7})[S.screen]()}
+document.addEventListener('keydown',e=>{if(!S.dlg)return;if(e.key==='Escape'){e.preventDefault();closeQV()}else if(e.key==='Tab'){const f=[...$('qv').querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="-1"]')].filter(x=>x.offsetParent);const a=document.activeElement;if(!$('qv').contains(a)){e.preventDefault();f[0].focus()}else if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}});
+$('ov').addEventListener('mousedown',e=>{if(e.target===$('ov'))closeQV()});
+render();
+</script></body></html>
