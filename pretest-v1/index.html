@@ -46,9 +46,10 @@ section{display:none}section.act{display:block}.disc{font-size:12px;color:#666;t
 .dh{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #e3e3e3;z-index:2}.dh h2{margin:0;font-size:18px}.dh h2:focus{outline:none}
 .db{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px}@media(max-width:760px){.db{grid-template-columns:1fr}.ov{padding:0}.dlg{max-height:100dvh;height:100dvh;border-radius:0}}
 :focus-visible{outline:3px solid #1a4fd6;outline-offset:2px}
+.backbtn{display:inline-flex;align-items:center;gap:8px;margin:20px 0 12px;padding:7px 12px;background:#f7f7f7;color:#222;border:1px solid #bbb;border-radius:6px;font:inherit;cursor:pointer}.backbtn:hover{background:#eaeaea}.backbtn:focus-visible{outline:2px solid #222;outline-offset:3px}
 </style></head><body>
 <div id="pg">
-<div class="top"><button class="logo" onclick="goHome()">Turntable<small>Course prototype</small></button><button class="cartbtn" id="cartTop" onclick="go('S4')">Cart (0) · $0.00</button></div>
+<div class="top"><button class="logo" onclick="goHome()">Turntable<small>Course prototype</small></button><button class="cartbtn" id="cartTop" onclick="openCart()">Cart (0) · $0.00</button></div>
 <div class="strip">Free shipping over $99 (sample) · Sample inventory and simulated checkout for a course study</div>
 <div class="steps" id="steps"></div>
 <main><section id="S1" data-state="S1"></section><section id="S4" data-state="S4"></section><section id="S5" data-state="S5"></section><section id="S6" data-state="S6"></section><section id="S7" data-state="S7"></section></main>
@@ -64,7 +65,7 @@ const B=[
 {id:'p3',name:'AT-LP60XBT-WW Turntable Package - White Pack',base:489,was:558,ttn:'Audio-Technica AT-LP60XBT-WW (white, Bluetooth)',tbt:1,sp:'2 powered speakers of your choice (white)',spn:'speakers',up:0,fl:'Speakers',v:[32,70],out:1,fin:[{n:'Audioengine A2+ White',d:0,s:'restock',eta:'Dec 14'},{n:'Kanto YU4 Matte White',d:100,s:'restock',eta:'Dec 14'},{n:'Kanto YU6 Matte White',d:190,s:'restock',eta:'Dec 21'},{n:'Audioengine A5+ White',d:230,s:'restock',eta:'Dec 21'}]},
 {id:'p4',name:'AT-LP60X / Kanto YU6 / Turntable Package',base:579,was:758.99,ttn:'Audio-Technica AT-LP60X',sp:'2 Kanto YU6 powered speakers',spn:'Kanto YU6',up:1,fl:'Speaker finish',v:[38,96],fin:[{n:'Black',d:0,s:'in'},{n:'White',d:0,s:'in'},{n:'Walnut',d:40,s:'in'}]},
 {id:'p5',name:'AT-LP60X / Audioengine A5+ / Turntable Package',base:629,was:678,ttn:'Audio-Technica AT-LP60X',sp:'2 Audioengine A5+ powered speakers',spn:'Audioengine A5+',up:1,fl:'Speaker finish',v:[46,106],fin:[{n:'Black',d:0,s:'in'},{n:'White',d:0,s:'restock',eta:'Jan 5'}]}];
-const fresh=()=>({screen:'S1',C:null,qty:1,cmp:[],sort:'best',fp:false,fb:false,fr:false,D:null,dlg:null,from:null,opener:null,ship:{},method:'std',order:null,snap:null,msg:''});
+const fresh=()=>({screen:'S1',items:[],cmp:[],sort:'best',fp:false,fb:false,fr:false,D:null,dlg:null,from:null,opener:null,ship:{},method:'std',order:null,snap:null,msg:''});
 let S=fresh(),scrollY0=0;
 const $=id=>document.getElementById(id),bd=id=>B.find(b=>b.id===id),m=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const colOf=n=>/Walnut/.test(n)?'#6b4328':/Black/.test(n)?'#2b2b2b':'#f4f2ec';
@@ -91,12 +92,13 @@ function go(s){S.screen=s;render();window.scrollTo(0,0)}
 function goHome(){go('S1')}
 function btBlock(b,up){const t=ttBT(b,up);return `<div class="btinfo"><div class="yes"><b>Play music from your phone through the speakers: Yes</b>The ${b.spn==='speakers'?'speakers (any of the four options)':b.spn+' speakers'} have Bluetooth.</div>
 <div class="${t?'yes':''}"><b>Send record audio from the turntable to a Bluetooth device: ${t?'Yes':'No'}</b>${t?'The AT-LP60XBT turntable can connect wirelessly to Bluetooth speakers or headphones.':'The AT-LP60X connects to the speakers by cable.'+(b.up?' An optional Bluetooth turntable is +'+m(UP)+'.':'')}</div></div>`}
-function totals(){const b=bd(S.C.b),u=price(b,S.C.fin,S.C.up),sub=u*S.qty,sh=SHIP[S.method].p,tax=+((sub+sh)*TAX).toFixed(2);return{b,u,sub,sh,tax,total:sub+sh+tax}}
-function summ(){const t=totals(),b=t.b;return `<h2>${b.name}</h2><p class="mut">${S.C.up?'Audio-Technica AT-LP60XBT (Bluetooth turntable upgrade)':b.ttn}<br>${b.sp}<br>${b.fl}: <b>${S.C.fin}</b><br>Phone to speakers over Bluetooth: Yes · Turntable Bluetooth output: ${ttBT(b,S.C.up)?'Yes':'No'}<br>Availability: ${finO(b,S.C.fin).s==='in'?'In stock':'Restocking'}</p>`}
-function totTable(t){return `<table class="tot"><tr><td>${t.b.name} (${S.C.fin}${S.C.up?', Bluetooth turntable':''}) × ${S.qty}</td><td>${m(t.sub)}</td></tr><tr><td>Shipping – ${SHIP[S.method].n}</td><td>${t.sh?m(t.sh):'Free'}</td></tr><tr><td>Estimated tax (8.6%, simulated)</td><td>${m(t.tax)}</td></tr><tr><td>Order total</td><td>${m(t.total)}</td></tr></table>`}
-
+function totals(){const sub=S.items.reduce((sum,c)=>sum+price(bd(c.b),c.fin,c.up)*c.qty,0),sh=SHIP[S.method].p,tax=+((sub+sh)*TAX).toFixed(2);return{sub,sh,tax,total:sub+sh+tax}}
+function summ(c){const b=bd(c.b);return `<h2>${b.name}</h2><p class="mut">${c.up?'Audio-Technica AT-LP60XBT (Bluetooth turntable upgrade)':b.ttn}<br>${b.sp}<br>${b.fl}: <b>${c.fin}</b><br>Phone to speakers over Bluetooth: Yes · Turntable Bluetooth output: ${ttBT(b,c.up)?'Yes':'No'}</p>`}
+function totTable(t){return `<table class="tot">${S.items.map(c=>`<tr><td>${bd(c.b).name} (${c.fin}${c.up?', Bluetooth turntable':''}) × ${c.qty}</td><td>${m(price(bd(c.b),c.fin,c.up)*c.qty)}</td></tr>`).join('')}<tr><td>Shipping – ${SHIP[S.method].n}</td><td>${t.sh?m(t.sh):'Free'}</td></tr><tr><td>Estimated tax (8.6%, simulated)</td><td>${m(t.tax)}</td></tr><tr><td>Order total</td><td>${m(t.total)}</td></tr></table>`}
+function cartCount(){return S.items.reduce((n,c)=>n+c.qty,0)}
+function updateCartButton(){$('cartTop').textContent=S.screen==='S7'?'Cart (0) · $0.00':`Cart (${cartCount()}) · ${m(totals().sub)}`}
 /* ---------- Quick-view dialog (S2 + S3) ---------- */
-function openQV(id,opener,from){const e=from&&S.C&&S.C.b===id;S.D={b:id,fin:e?S.C.fin:null,up:e?S.C.up:false,orig:null,pend:null};S.from=from||null;S.opener=opener||null;S.dlg='S2';S.msg='';
+function openQV(id,opener,from,index){const e=S.items[index];S.D={b:id,fin:e?e.fin:null,up:e?e.up:false,orig:null,pend:null,index};S.from=from||null;S.opener=opener||null;S.dlg='S2';S.msg='';
  scrollY0=window.scrollY;$('pg').inert=true;document.documentElement.style.overflow='hidden';$('ov').hidden=false;dlg(true);$('qv').scrollTop=0}
 function closeQV(){S.dlg=null;S.D=null;$('ov').hidden=true;$('pg').inert=false;document.documentElement.style.overflow='';window.scrollTo(0,scrollY0);const o=S.opener;S.opener=null;if(o&&o.isConnected)o.focus()}
 function dlg(h){if(!S.dlg)return;const k=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
@@ -109,18 +111,32 @@ return `<div data-state="S2"><div class="dh"><h2 id="qvh" tabindex="-1">${b.name
 ${un?`<div class="alert o"><b>This package is unavailable.</b> Every ${b.fl.toLowerCase()} option is restocking (earliest est. ${b.fin.map(x=>x.eta).sort()[0]}).</div><div class="row"><button class="p" data-k="notify" onclick="S.msg='Alert saved (simulated).';dlg()">Get notified when back in stock</button><button class="s" data-k="close2" onclick="closeQV()">Back to packages</button></div><p class="sm" role="status">${S.msg}</p>`:
 `<h2>${b.fl}</h2><div role="radiogroup" aria-label="${b.fl}">${b.fin.map((x,i)=>`<label class="fin ${D.fin===x.n?'sel':''}"><input type="radio" name="f" data-k="f${i}" ${D.fin===x.n?'checked':''} onchange="D_fin('${x.n}')"><span class="sw" style="background:${colOf(x.n)}"></span><span style="flex:1"><b>${x.n}</b><br><span class="mut sm">${x.s==='in'?'In stock':'Restocking · est. '+x.eta}</span></span><span>${x.d?'+'+m(x.d):'Included'}</span></label>`).join('')}</div>
 ${b.up?`<label class="fin ${D.up?'sel':''}"><input type="checkbox" data-k="up" ${D.up?'checked':''} onchange="S.D.up=this.checked;dlg()"><span style="flex:1"><b>Bluetooth turntable (AT-LP60XBT)</b><br><span class="mut sm">Adds wireless output from the turntable</span></span><span>+${m(UP)}</span></label>`:''}
-<div class="row" style="margin-top:12px"><button class="p" data-k="add" ${D.fin?'':'disabled'} onclick="qvGo()">${D.fin?(S.from?'Update cart':'Add to cart'):'Select a '+b.fl.toLowerCase()}</button><button class="s" data-k="close2" onclick="closeQV()">Cancel</button></div>`}
+<div class="row" style="margin-top:12px"><button class="p" data-k="add" ${D.fin?'':'disabled'} onclick="qvGo()">${D.fin?(S.from?'Update cart':'Add to cart'):'Select a '+b.fl.toLowerCase()}</button></div><p class="sm" role="status" aria-live="polite">${S.msg}</p>`}
 </div></div></div>`}
-function D_fin(n){S.D.fin=n;dlg()}
+function D_fin(n){S.D.fin=n;S.msg='';dlg()}
 function qvGo(){const D=S.D,f=finO(bd(D.b),D.fin);if(f.s!=='in'){D.orig=D.fin;D.pend=null;S.dlg='S3';dlg(true);$('qv').scrollTop=0}else commit()}
 function q3(){const D=S.D,b=bd(D.b),of=finO(b,D.orig),ou=price(b,D.orig,D.up),av=b.fin.filter(x=>x.s==='in'),pu=D.pend?price(b,D.pend,D.up):0,d=pu-ou;
 return `<div data-state="S3"><div class="dh"><h2 id="qvh" tabindex="-1">${D.orig} ${b.fl==='Speakers'?'option':'finish'} is restocking</h2><button class="s" data-k="close" onclick="closeQV()">✕ Close</button></div>
 <div style="padding:20px"><div class="alert"><b>${b.name}</b> in ${D.orig} is restocking (est. ${of.eta}). Other ${b.fl.toLowerCase()} options are in stock for this same package.</div>
 <h2>Choose an available ${b.fl.toLowerCase()}</h2>${av.map((x,i)=>`<label class="fin ${D.pend===x.n?'sel':''}"><input type="radio" name="p" data-k="p${i}" ${D.pend===x.n?'checked':''} onchange="S.D.pend='${x.n}';dlg()"><span class="sw" style="background:${colOf(x.n)}"></span><span style="flex:1"><b>${x.n}</b><br><span class="mut sm">In stock</span></span><span>${m(price(b,x.n,D.up))}</span></label>`).join('')}
 ${D.pend?`<table class="tot"><tr><td>Original: ${D.orig} (restocking)</td><td>${m(ou)}</td></tr><tr><td>Replacement: ${D.pend}</td><td>${m(pu)}</td></tr><tr><td>Price difference</td><td>${d===0?'No change':(d>0?'+':'−')+m(Math.abs(d))}</td></tr></table>`:'<p class="mut">Select an option to see any price difference.</p>'}
-<div class="row" style="margin-top:14px"><button class="p" data-k="acc" ${D.pend?'':'disabled'} onclick="S.D.fin=S.D.pend;commit()">Accept replacement</button><button class="s" data-k="back" onclick="S.D.fin=null;S.dlg='S2';dlg(true)">Back to package</button></div></div></div>`}
-function commit(){const D=S.D,same=S.C&&S.C.b===D.b,r=S.from==='S6'?'S6':'S4';S.C={b:D.b,fin:D.fin,up:D.up};if(!same)S.qty=1;S.opener=null;S.dlg=null;S.D=null;$('ov').hidden=true;$('pg').inert=false;document.documentElement.style.overflow='';go(r);$('cartTop').focus()}
-
+<div class="row" style="margin-top:14px"><button class="p" data-k="acc" ${D.pend?'':'disabled'} onclick="S.D.fin=S.D.pend;commit()">Accept replacement</button><button class="backbtn" data-k="back" onclick="S.D.fin=null;S.dlg='S2';dlg(true)">Back to package</button></div></div></div>`}
+function commit(){
+ const D=S.D,item={b:D.b,fin:D.fin,up:D.up,qty:1};
+ const editing=D.index!==undefined;
+ if(editing){item.qty=S.items[D.index].qty;S.items[D.index]=item}
+ else {
+  const match=S.items.find(c=>c.b===item.b&&c.fin===item.fin&&c.up===item.up);
+  if(match)match.qty++;else S.items.push(item);
+ }
+ if(editing){
+  const target=S.from==='S6'?'S6':'S4';
+  closeQV();go(target);$('cartTop').focus();return;
+ }
+ const recovered=S.dlg==='S3';
+ S.dlg='S2';S.msg=`Added to cart: ${D.fin}. Cart has ${cartCount()} item${cartCount()===1?'':'s'}.`;
+ updateCartButton();dlg(recovered);
+}
 /* ---------- Pages ---------- */
 function tgl(id,on){const c=S.cmp,i=c.indexOf(id);if(i>=0)c.splice(i,1);else if(c.length<3)c.push(id);render();const e=document.querySelector('[data-k="c_'+id+'"]');if(e)e.focus()}
 function r1(){let L=B.filter(b=>(!S.fb||true)&&(!S.fr||b.fin.every(f=>f.s==='in')));
@@ -135,33 +151,39 @@ ${S.fp?`<div class="fpanel"><label><input type="checkbox" data-k="fr" ${S.fr?'ch
 <p class="mut" style="text-align:center">You’re viewing 1–${L.length} of ${L.length} products</p>
 ${sel.length>1?`<h2>Compare packages (${sel.length} of 3)</h2><div class="tw"><table><tr><th></th>${sel.map(b=>`<th>${b.name}</th>`).join('')}</tr><tr><td>Price from</td>${sel.map(b=>`<td>${m(b.base)}</td>`).join('')}</tr><tr><td>Turntable</td>${sel.map(b=>`<td>${b.ttn}</td>`).join('')}</tr><tr><td>Speakers</td>${sel.map(b=>`<td>${b.sp}</td>`).join('')}</tr><tr><td>Play music from your phone through the speakers</td>${sel.map(b=>`<td>Yes</td>`).join('')}</tr><tr><td>Send record audio from the turntable to a Bluetooth device</td>${sel.map(b=>`<td>${b.tbt?'Yes, included':(b.up?'Not in base price. Optional Bluetooth turntable +'+m(UP):'No')}</td>`).join('')}</tr><tr><td>${'Finish / speaker options'}</td>${sel.map(b=>`<td>${b.fin.map(f=>f.n).join(', ')}</td>`).join('')}</tr><tr><td>Availability</td>${sel.map(b=>`<td>${stock(b).t}</td>`).join('')}</tr></table></div>`:(sel.length?'<p class="mut">Check Compare on one more package to see the comparison.</p>':'')}${full?'<p class="mut sm">You can compare up to 3 packages. Uncheck one to choose another.</p>':''}`}
 
-function setQty(d){S.qty=Math.max(1,Math.min(3,S.qty+d));render();const e=document.querySelector('[data-k=q'+(d>0?'p':'m')+']');if(e)e.focus()}
-const qtyH=()=>`<div class="qty">Qty <button data-k="qm" onclick="setQty(-1)" aria-label="Decrease quantity">−</button><b>${S.qty}</b><button data-k="qp" onclick="setQty(1)" aria-label="Increase quantity">+</button></div>`;
-function r4(){if(!S.C){$('S4').innerHTML=`<h1 style="font-size:28px">Your cart is empty</h1><button class="p" onclick="go('S1')">Browse packages</button>`;return}
-const t=totals();$('S4').innerHTML=`<h1 style="font-size:28px">Cart</h1><div class="two"><div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="big" style="width:200px;flex:none;margin:0">${photo(t.b,S.C.fin)}</div><div>${summ()}<p>Unit price ${m(t.u)}</p>${qtyH()}
-<p><button class="link" id="editSel4" onclick="openQV('${S.C.b}',this,'S4')">Edit selection</button> · <button class="link" onclick="go('S1')">Change package</button></p></div></div></div>
-<div class="card" style="align-self:start"><h2>Subtotal</h2><p class="ptot">${m(t.sub)}</p><p class="mut sm">Shipping and tax are calculated at checkout.</p><button class="p" style="width:100%" onclick="go('S5')">Checkout</button></div></div>`}
-function r5(){if(!S.C)return go('S1');const s=S.ship,v=k=>(s[k]||'').replace(/"/g,'&quot;');
-$('S5').innerHTML=`<h1 style="font-size:28px">Checkout</h1><p class="mut">Simulated. Use fictional details only; nothing is sent or stored.</p><div class="two"><div class="card"><h2>Delivery details</h2><button class="link" onclick="sample()">Fill with sample details</button>
+let cartBrowseY=0;
+function openCart(){if(S.screen==='S1')cartBrowseY=window.scrollY;go('S4')}
+function backToPackages(){go('S1');window.scrollTo(0,cartBrowseY)}
+function setQty(i,d){S.items[i].qty=Math.max(1,S.items[i].qty+d);render();document.querySelector(`[data-k="q${i}${d>0?'p':'m'}"]`)?.focus()}
+function removeItem(i){S.items.splice(i,1);render();$('cartBack').focus()}
+const qtyH=(c,i)=>`<div class="qty">Qty <button data-k="q${i}m" onclick="setQty(${i},-1)" aria-label="Decrease quantity">−</button><b>${c.qty}</b><button data-k="q${i}p" onclick="setQty(${i},1)" aria-label="Increase quantity">+</button></div>`;
+function itemCard(c,i,screen){const b=bd(c.b);return `<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:flex-start"><div class="big" style="width:200px;margin:0">${photo(b,c.fin)}</div><div>${summ(c)}<p>Unit price ${m(price(b,c.fin,c.up))}</p>${qtyH(c,i)}<p><button class="link" onclick="openQV('${c.b}',this,'${screen}',${i})">Edit selection</button>${screen==='S4'?` · <button class="link" onclick="removeItem(${i})">Remove</button>`:''}</p></div></div></div>`}
+function r4(){const back='<button id="cartBack" class="backbtn" onclick="backToPackages()">← Back to packages</button>';
+ const t=totals();$('S4').innerHTML=back+(S.items.length?`<h1 style="font-size:28px">Cart</h1><div class="two"><div>${S.items.map((c,i)=>itemCard(c,i,'S4')).join('')}</div><div class="card" style="align-self:start"><h2>Subtotal</h2><p class="ptot">${m(t.sub)}</p><p class="mut sm">Shipping and tax are calculated at checkout.</p><button class="p" style="width:100%" onclick="go('S5')">Checkout</button></div></div>`:'<h1 style="font-size:28px">Your cart is empty</h1>');
+}
+function r5(){if(!S.items.length)return go('S1');const s=S.ship,v=k=>(s[k]||'').replace(/"/g,'&quot;');
+$('S5').innerHTML=`<button class="backbtn" onclick="readShip();go('S4')">← Back to cart</button><h1 style="font-size:28px">Checkout</h1><p class="mut">Simulated. Use fictional details only; nothing is sent or stored.</p><div class="two"><div class="card"><h2>Delivery details</h2><button class="link" onclick="sample()">Fill with sample details</button>
 <label for="f_name">Full name</label><input type="text" id="f_name" value="${v('name')}"><div class="err" id="e_name"></div><label for="f_email">Email</label><input type="email" id="f_email" value="${v('email')}"><div class="err" id="e_email"></div>
 <label for="f_addr">Street address</label><input type="text" id="f_addr" value="${v('addr')}"><div class="err" id="e_addr"></div>
 <div class="row" style="align-items:flex-start"><div style="flex:2;min-width:120px"><label for="f_city">City</label><input type="text" id="f_city" value="${v('city')}"><div class="err" id="e_city"></div></div><div style="flex:1;min-width:80px"><label for="f_st">State</label><input type="text" id="f_st" maxlength="2" value="${v('st')}"><div class="err" id="e_st"></div></div><div style="flex:1;min-width:90px"><label for="f_zip">ZIP</label><input type="text" id="f_zip" maxlength="5" value="${v('zip')}"><div class="err" id="e_zip"></div></div></div>
 <label for="f_m">Delivery method</label><select id="f_m" style="width:100%">${Object.entries(SHIP).map(([k,x])=>`<option value="${k}" ${S.method===k?'selected':''}>${x.n} – ${x.p?m(x.p):'Free'}</option>`).join('')}</select>
-<p class="mut sm">Payment is simulated. No card is collected.</p><div class="row"><button class="s" onclick="readShip();go('S4')">Back to cart</button><button class="p" onclick="saveShip()">Review order</button></div></div><div class="card" style="align-self:start">${summ()}<p>Qty ${S.qty} · ${m(totals().sub)}</p></div></div>`}
+<p class="mut sm">Payment is simulated. No card is collected.</p><div class="row"><button class="p" onclick="saveShip()">Review order</button></div></div><div class="card" style="align-self:start">${S.items.map(c=>summ(c)+`<p>Qty ${c.qty}</p>`).join('')}<p>Subtotal ${m(totals().sub)}</p></div></div>`}
 function sample(){readShip();S.ship={name:'Alex Sample',email:'alex@example.com',addr:'123 Fictional Ave, Apt 4',city:'Tempe',st:'AZ',zip:'85281'};render()}
 function readShip(){if(!$('f_name'))return;const g=i=>$(i).value.trim();S.ship={name:g('f_name'),email:g('f_email'),addr:g('f_addr'),city:g('f_city'),st:g('f_st').toUpperCase(),zip:g('f_zip')};S.method=$('f_m').value}
 function saveShip(){readShip();const s=S.ship,e={name:!s.name&&'Enter your name',email:!/^\S+@\S+\.\S+$/.test(s.email)&&'Enter a valid email',addr:!s.addr&&'Enter a street address',city:!s.city&&'Enter a city',st:!/^[A-Z]{2}$/.test(s.st)&&'2-letter state',zip:!/^\d{5}$/.test(s.zip)&&'5-digit ZIP'};let bad=false;for(const k in e){$('e_'+k).textContent=e[k]||'';if(e[k])bad=true}if(!bad)go('S6')}
-function r6(){if(!S.C)return go('S1');if(!S.ship.name)return go('S5');const t=totals(),s=S.ship;
-$('S6').innerHTML=`<h1 style="font-size:28px">Review your order</h1><div class="two"><div><div class="card"><h2>Items</h2><div class="big" style="max-width:200px">${photo(t.b,S.C.fin)}</div>${summ()}${qtyH()}<p><button class="link" id="editSel6" onclick="openQV('${S.C.b}',this,'S6')">Edit selection</button></p></div>
+function r6(){if(S.snap){
+ $('S6').innerHTML=`<h1 style="font-size:28px">Review your confirmed order</h1><div class="card">${S.snap.sum}${S.snap.tab}<button class="s" onclick="go('S7')">Return to confirmation</button></div>`;return;
+ }if(!S.items.length)return go('S1');if(!S.ship.name)return go('S5');const t=totals(),s=S.ship;
+$('S6').innerHTML=`<button class="backbtn" onclick="go('S5')">← Back to delivery</button><h1 style="font-size:28px">Review your order</h1><div class="two"><div><h2>Items</h2>${S.items.map((c,i)=>itemCard(c,i,'S6')).join('')}
 <div class="card" style="margin-top:16px"><h2>Delivery <button class="link" style="font-size:13px" onclick="go('S5')">Edit</button></h2><p>${s.name}<br>${s.addr}<br>${s.city}, ${s.st} ${s.zip}<br>${s.email}<br>${SHIP[S.method].n}</p></div></div>
 <div class="card" style="align-self:start"><h2>Itemized total</h2>${totTable(t)}<button class="p" style="width:100%;margin-top:12px" onclick="place()">Place simulated order</button></div></div>`}
-function place(){S.order='ND-'+Math.floor(100000+Math.random()*900000);S.snap={t:totals(),sum:summ(),tab:null};S.snap.tab=totTable(S.snap.t);go('S7')}
-function r7(){const s=S.ship;$('S7').innerHTML=`<h1 style="font-size:28px">Order confirmed (simulated)</h1><div class="card" style="max-width:760px"><p class="mut">Order ${S.order} · No payment was taken and nothing was sent.</p>${S.snap.sum}<p>Qty ${S.qty}</p><p><b>Delivering to:</b> ${s.name}, ${s.addr}, ${s.city}, ${s.st} ${s.zip}<br>${SHIP[S.method].n}</p>${S.snap.tab}<button class="p" onclick="resetAll()">Reset prototype</button></div>`}
-function resetAll(){if(S.dlg)closeQV();S=fresh();render();window.scrollTo(0,0)}
+function place(){if(S.snap)return go('S7');S.order='ND-'+Math.floor(100000+Math.random()*900000);S.snap={t:totals(),sum:S.items.map(c=>summ(c)+`<p>Qty ${c.qty}</p>`).join(''),tab:null};S.snap.tab=totTable(S.snap.t);go('S7')}
+function r7(){const s=S.ship;$('S7').innerHTML=`<button class="backbtn" onclick="go('S6')">← Back to order review</button><h1 style="font-size:28px">Order confirmed (simulated)</h1><div class="card" style="max-width:760px"><p class="mut">Order ${S.order} · No payment was taken and nothing was sent.</p>${S.snap.sum}<p><b>Delivering to:</b> ${s.name}, ${s.addr}, ${s.city}, ${s.st} ${s.zip}<br>${SHIP[S.method].n}</p>${S.snap.tab}<button class="p" onclick="resetAll()">Reset prototype</button></div>`}
+function resetAll(){if(S.dlg)closeQV();cartBrowseY=0;S=fresh();render();window.scrollTo(0,0)}
 const STEP={S4:0,S5:1,S6:2,S7:3};
 function render(){['S1','S4','S5','S6','S7'].forEach(i=>$(i).classList.toggle('act',i===S.screen));
  $('steps').innerHTML=S.screen in STEP?['Cart','Delivery','Review','Confirmation'].map((n,i)=>`<span class="${i===STEP[S.screen]?'on':''}">${i+1}. ${n}</span>`).join(' › '):'';
- $('cartTop').textContent=S.C&&S.screen!=='S7'?`Cart (${S.qty}) · ${m(totals().sub)}`:'Cart (0) · $0.00';
+ updateCartButton();
  ({S1:r1,S4:r4,S5:r5,S6:r6,S7:r7})[S.screen]()}
 document.addEventListener('keydown',e=>{if(!S.dlg)return;if(e.key==='Escape'){e.preventDefault();closeQV()}else if(e.key==='Tab'){const f=[...$('qv').querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="-1"]')].filter(x=>x.offsetParent);const a=document.activeElement;if(!$('qv').contains(a)){e.preventDefault();f[0].focus()}else if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}});
 $('ov').addEventListener('mousedown',e=>{if(e.target===$('ov'))closeQV()});
